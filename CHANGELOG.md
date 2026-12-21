@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Cleanup and broker startup take the lock through the same function; cleanup creates the lock file when it is missing and holds it before looking at the runtime folder
+
 ## 1.0.2
 
 - The broker is signalled through a pidfd, so a reused PID can never receive it

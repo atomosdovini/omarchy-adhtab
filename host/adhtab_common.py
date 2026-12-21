@@ -1,6 +1,7 @@
 """Paths, limits, framing and validation shared by the ADHTab host and broker."""
 
 import base64
+import fcntl
 import binascii
 import hashlib
 import json
@@ -58,6 +59,34 @@ def runtime_dir():
     if stat.S_IMODE(info.st_mode) != 0o700:
         os.chmod(path, 0o700)
     return path
+
+
+def take_lock(folder=None):
+    """Take the broker lock, creating its file if needed. Returns the fd, or
+    None if another process holds it.
+
+    The broker holds it for its whole life, and "adhtab uninstall" holds it
+    while it removes the runtime folder, unlinking the file last. After
+    locking, the file must still be the one at the path: otherwise it was
+    unlinked meanwhile, and locking again takes the current one.
+    """
+    path = os.path.join(folder or runtime_dir(), "broker.lock")
+    for _ in range(20):
+        fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(fd)
+            return None
+        held = os.fstat(fd)
+        try:
+            there = os.stat(path, follow_symlinks=False)
+        except FileNotFoundError:
+            there = None
+        if there is not None and (held.st_dev, held.st_ino) == (there.st_dev, there.st_ino):
+            return fd
+        os.close(fd)
+    return None
 
 
 def socket_path():

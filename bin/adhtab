@@ -192,26 +192,20 @@ def lock_held():
 def clean_runtime():
     """Remove the runtime folder while holding the broker lock.
 
-    A broker that starts meanwhile finds the lock taken and leaves. The lock
-    file is unlinked last, still held, and a broker checks after locking that
-    its lock file is still the one in the folder, so none can run on files
-    being removed. Returns False if a broker is running.
+    It takes the lock exactly as a starting broker does (common.take_lock),
+    creating the lock file if it is missing, before looking at anything in
+    the folder. A broker starting meanwhile finds the lock taken and leaves.
+    The lock file is unlinked last, still held; a broker that locked the
+    unlinked file notices and locks the new one instead. Returns False if a
+    broker is running, and then removes nothing.
     """
     try:
         folder = common.runtime_dir()
     except RuntimeError:
         return True
-    lock = os.path.join(folder, "broker.lock")
-    try:
-        fd = os.open(lock, os.O_RDWR | os.O_NOFOLLOW)
-    except FileNotFoundError:
-        fd = None
-    if fd is not None:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            os.close(fd)
-            return False
+    fd = common.take_lock(folder)
+    if fd is None:
+        return False
     try:
         for name in os.listdir(folder):
             if name == "broker.lock":
@@ -224,15 +218,13 @@ def clean_runtime():
                     os.unlink(path)
                 except FileNotFoundError:
                     pass
-        if fd is not None:
-            os.unlink(lock)
+        os.unlink(os.path.join(folder, "broker.lock"))
         try:
             os.rmdir(folder)
         except OSError:
             pass  # a new broker already made files here: they are its own
     finally:
-        if fd is not None:
-            os.close(fd)
+        os.close(fd)
     return True
 
 

@@ -436,17 +436,8 @@ class Broker:
 
 
 def take_lock():
-    path = os.path.join(common.runtime_dir(), "broker.lock")
-    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        # "adhtab uninstall" unlinks the lock file while holding it. If that
-        # happened between open and flock, this lock guards nothing.
-        held, there = os.fstat(fd), os.stat(path, follow_symlinks=False)
-        if (held.st_dev, held.st_ino) != (there.st_dev, there.st_ino):
-            raise OSError("lock file was replaced")
-    except OSError:
-        os.close(fd)
+    fd = common.take_lock()
+    if fd is None:
         return None
     os.ftruncate(fd, 0)
     os.write(fd, b"%d\n" % os.getpid())  # for "adhtab restart" and "uninstall"

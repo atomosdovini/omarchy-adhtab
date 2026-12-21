@@ -120,20 +120,45 @@ class Install(unittest.TestCase):
         self.assertIn("Stopped the broker", result.stdout)
         self.assertFalse(os.path.exists(self.env["ADHTAB_RUNTIME_DIR"]))
 
-    def test_a_broker_cannot_start_on_a_lock_being_cleaned_up(self):
-        # Cleanup holds the lock and unlinks it; a broker that opened the old
-        # file, or one that makes a fresh one meanwhile, must not run on it.
+    def test_a_broker_never_holds_an_unlinked_lock_file(self):
+        # Cleanup unlinked the lock file between the broker's open and flock:
+        # the broker must end up holding the file that is now at the path.
         run = self.env["ADHTAB_RUNTIME_DIR"]
         os.makedirs(run, mode=0o700)
         lock = os.path.join(run, "broker.lock")
-        code = ("import fcntl,os,sys\nsys.path.insert(0,sys.argv[1])\nimport adhtab_broker as b\n"
-                "fd=os.open(sys.argv[2],os.O_RDWR|os.O_CREAT,0o600)\n"
-                "os.unlink(sys.argv[2])\n"  # cleanup finished between open and flock
-                "real=os.open\nos.open=lambda *a,**k: fd if a[0]==sys.argv[2] else real(*a,**k)\n"
-                "print(b.take_lock())")
+        code = ("import os,sys\nsys.path.insert(0,sys.argv[1])\nimport adhtab_common as c\n"
+                "real=os.open\nfirst=[True]\n"
+                "def fake(path,*a,**k):\n"
+                "    fd=real(path,*a,**k)\n"
+                "    if path==sys.argv[2] and first[0]:\n"
+                "        first[0]=False; os.unlink(path)\n"
+                "    return fd\n"
+                "os.open=fake\nfd=c.take_lock()\nos.open=real\n"
+                "print(os.fstat(fd).st_ino==os.stat(sys.argv[2]).st_ino)")
         result = subprocess.run([sys.executable, "-c", code, os.path.join(self.root, "host"), lock],
                                 env=self.env, capture_output=True, text=True, timeout=10)
-        self.assertEqual(result.stdout.strip(), "None", result.stderr)
+        self.assertEqual(result.stdout.strip(), "True", result.stderr)
+
+    def test_cleanup_holds_the_lock_even_when_its_file_is_missing(self):
+        # No broker.lock yet. While cleanup looks at the folder, a broker that
+        # tries to start must not get the lock.
+        run = self.env["ADHTAB_RUNTIME_DIR"]
+        os.makedirs(run, mode=0o700)
+        open(os.path.join(run, "broker.sock"), "w").close()
+        code = ("import importlib.machinery,importlib.util,os,subprocess,sys\n"
+                "loader=importlib.machinery.SourceFileLoader('adhtab_cli',sys.argv[1])\n"
+                "spec=importlib.util.spec_from_loader('adhtab_cli',loader)\n"
+                "m=importlib.util.module_from_spec(spec)\nloader.exec_module(m)\n"
+                "seen=[]\nreal=os.listdir\n"
+                "def look(path):\n"
+                "    seen.append(subprocess.run([sys.executable,'-c','import sys;sys.path.insert(0,sys.argv[1]);"
+                "import adhtab_common as c;print(c.take_lock())',sys.argv[2]],capture_output=True,text=True).stdout.strip())\n"
+                "    return real(path)\n"
+                "os.listdir=look\nok=m.clean_runtime()\nprint(ok,seen,os.path.exists(os.environ['ADHTAB_RUNTIME_DIR']))")
+        result = subprocess.run([sys.executable, "-c", code, os.path.join(self.root, "bin/adhtab"),
+                                 os.path.join(self.root, "host")],
+                                env=self.env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.stdout.strip(), "True ['None'] False", result.stderr)
 
     def test_cleanup_leaves_a_running_broker_alone(self):
         run = self.env["ADHTAB_RUNTIME_DIR"]
