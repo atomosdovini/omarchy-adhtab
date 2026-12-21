@@ -120,6 +120,36 @@ class Install(unittest.TestCase):
         self.assertIn("Stopped the broker", result.stdout)
         self.assertFalse(os.path.exists(self.env["ADHTAB_RUNTIME_DIR"]))
 
+    def test_a_broker_cannot_start_on_a_lock_being_cleaned_up(self):
+        # Cleanup holds the lock and unlinks it; a broker that opened the old
+        # file, or one that makes a fresh one meanwhile, must not run on it.
+        run = self.env["ADHTAB_RUNTIME_DIR"]
+        os.makedirs(run, mode=0o700)
+        lock = os.path.join(run, "broker.lock")
+        code = ("import fcntl,os,sys\nsys.path.insert(0,sys.argv[1])\nimport adhtab_broker as b\n"
+                "fd=os.open(sys.argv[2],os.O_RDWR|os.O_CREAT,0o600)\n"
+                "os.unlink(sys.argv[2])\n"  # cleanup finished between open and flock
+                "real=os.open\nos.open=lambda *a,**k: fd if a[0]==sys.argv[2] else real(*a,**k)\n"
+                "print(b.take_lock())")
+        result = subprocess.run([sys.executable, "-c", code, os.path.join(self.root, "host"), lock],
+                                env=self.env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.stdout.strip(), "None", result.stderr)
+
+    def test_cleanup_leaves_a_running_broker_alone(self):
+        run = self.env["ADHTAB_RUNTIME_DIR"]
+        os.makedirs(run, mode=0o700)
+        holder = subprocess.Popen([sys.executable, "-c", "import fcntl,os,sys,time\n"
+                                   "fd=os.open(sys.argv[1],os.O_RDWR|os.O_CREAT,0o600)\n"
+                                   "fcntl.flock(fd,fcntl.LOCK_EX)\nprint('held',flush=True)\ntime.sleep(30)",
+                                   os.path.join(run, "broker.lock")], stdout=subprocess.PIPE, text=True)
+        self.addCleanup(lambda: (holder.kill(), holder.wait(5), holder.stdout.close()))
+        self.assertEqual(holder.stdout.readline().strip(), "held")
+        open(os.path.join(run, "broker.sock"), "w").close()
+        self.run_("uninstall")  # no PID in the lock file: nothing is signalled
+        self.assertTrue(os.path.exists(os.path.join(run, "broker.sock")))
+        self.assertTrue(os.path.exists(os.path.join(run, "broker.lock")))
+        self.assertIsNone(holder.poll())
+
     def test_extension_ids(self):
         os.makedirs(self.chrome)
         self.assertNotEqual(self.run_("install", "--extension-id", "../x").returncode, 0)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- The broker is signalled through a pidfd, so a reused PID can never receive it
+- Runtime files are removed while holding the broker lock, and a broker refuses a lock file that was unlinked, so none can start in the middle of cleanup
+
 ## 1.0.1
 
 - `adhtab install` and `uninstall` only replace or remove a Chrome registration that ADHTab wrote (`--force` overrides), and keep extension IDs added to it by hand

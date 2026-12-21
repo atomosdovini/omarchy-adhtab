@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import select
 import signal
 import sys
 import time
@@ -140,20 +141,34 @@ def is_broker(pid):
 def stop_broker():
     """Stop the broker. Returns "none", "stopped" or "failed".
 
-    The lock is held for the broker's whole life, so it being free again is
-    proof that it exited. Nothing is signalled unless the PID in the lock file
-    is still an ADHTab broker.
+    The signal goes through a pidfd opened before the identity check, so it
+    reaches that exact process even if the PID is reused later. Exit is
+    confirmed on the pidfd and by the lock, which the broker holds for its
+    whole life, being free again.
     """
     pid = broker_pid()
     if pid is None:
         return "failed" if lock_held() else "none"
-    if not is_broker(pid):
+    try:
+        handle = os.pidfd_open(pid)
+    except ProcessLookupError:
+        return "failed" if lock_held() else "none"
+    except OSError:
         return "failed"
     try:
-        os.kill(pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
-    for _ in range(100):
+        if not is_broker(pid):
+            return "failed"
+        try:
+            signal.pidfd_send_signal(handle, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        poller = select.poll()
+        poller.register(handle, select.POLLIN)
+        if not poller.poll(5000):
+            return "failed"
+    finally:
+        os.close(handle)
+    for _ in range(40):
         if not lock_held():
             return "stopped"
         time.sleep(0.05)
@@ -172,6 +187,53 @@ def lock_held():
         return True
     finally:
         os.close(fd)
+
+
+def clean_runtime():
+    """Remove the runtime folder while holding the broker lock.
+
+    A broker that starts meanwhile finds the lock taken and leaves. The lock
+    file is unlinked last, still held, and a broker checks after locking that
+    its lock file is still the one in the folder, so none can run on files
+    being removed. Returns False if a broker is running.
+    """
+    try:
+        folder = common.runtime_dir()
+    except RuntimeError:
+        return True
+    lock = os.path.join(folder, "broker.lock")
+    try:
+        fd = os.open(lock, os.O_RDWR | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        fd = None
+    if fd is not None:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(fd)
+            return False
+    try:
+        for name in os.listdir(folder):
+            if name == "broker.lock":
+                continue
+            path = os.path.join(folder, name)
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path, ignore_errors=True)
+            else:
+                try:
+                    os.unlink(path)
+                except FileNotFoundError:
+                    pass
+        if fd is not None:
+            os.unlink(lock)
+        try:
+            os.rmdir(folder)
+        except OSError:
+            pass  # a new broker already made files here: they are its own
+    finally:
+        if fd is not None:
+            os.close(fd)
+    return True
 
 
 def uninstall(args):
@@ -193,14 +255,9 @@ def uninstall(args):
     else:
         if stopped == "stopped":
             print("Stopped the broker")
-        if lock_held():
+        if not clean_runtime():
             # Chrome still had ADHTab open and started a new one.
             print("Chrome started ADHTab again; it stops once the extension is removed.")
-        else:
-            try:
-                shutil.rmtree(common.runtime_dir())
-            except (OSError, RuntimeError):
-                pass
     if args.purge and os.path.isdir(state_dir()):
         shutil.rmtree(state_dir())
         print("Removed " + state_dir())
