@@ -61,6 +61,65 @@ class Install(unittest.TestCase):
         self.assertEqual({p for p, _, _ in os.walk(self.home)}, before)
         self.assertEqual(self.run_("uninstall").returncode, 0)
 
+    def test_a_registration_adhtab_did_not_write_is_left_alone(self):
+        os.makedirs(os.path.dirname(self.manifest))
+        foreign = json.dumps({"name": common.HOST_NAME, "path": "/opt/other/host", "type": "stdio"})
+        with open(self.manifest, "w") as file:
+            file.write(foreign)
+        result = self.run_("install")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not written by ADHTab", result.stderr)
+        self.assertNotEqual(self.run_("uninstall").returncode, 0)
+        with open(self.manifest) as file:
+            self.assertEqual(file.read(), foreign)
+        self.assertEqual(self.run_("install", "--force").returncode, 0)
+        with open(self.manifest) as file:
+            self.assertTrue(json.load(file)["path"].endswith("adhtab_host.py"))
+
+    def test_hand_added_extension_ids_survive_a_reinstall(self):
+        os.makedirs(self.chrome)
+        self.assertEqual(self.run_("install").returncode, 0)
+        with open(self.manifest) as file:
+            manifest = json.load(file)
+        manifest["allowed_origins"].append("chrome-extension://" + "b" * 32 + "/")
+        manifest["path"] = "/old/place/host/adhtab_host.py"  # the plugin moved
+        with open(self.manifest, "w") as file:
+            json.dump(manifest, file)
+        self.assertEqual(self.run_("install").returncode, 0)
+        with open(self.manifest) as file:
+            again = json.load(file)
+        self.assertIn("chrome-extension://" + "b" * 32 + "/", again["allowed_origins"])
+        self.assertTrue(again["path"].startswith(os.path.realpath(self.root)))
+
+    def test_a_lock_held_by_something_else_is_not_signalled(self):
+        # Another process holds the lock, and the PID file names it.
+        run = self.env["ADHTAB_RUNTIME_DIR"]
+        os.makedirs(run, mode=0o700)
+        holder = subprocess.Popen([sys.executable, "-c", "import fcntl,os,sys,time\n"
+                                   "fd=os.open(sys.argv[1],os.O_RDWR|os.O_CREAT,0o600)\n"
+                                   "fcntl.flock(fd,fcntl.LOCK_EX)\nos.write(fd,b'%d\\n'%os.getpid())\n"
+                                   "print('held',flush=True)\ntime.sleep(30)", os.path.join(run, "broker.lock")],
+                                  stdout=subprocess.PIPE, text=True)
+        self.addCleanup(lambda: (holder.kill(), holder.wait(5), holder.stdout.close()))
+        self.assertEqual(holder.stdout.readline().strip(), "held")
+        result = self.run_("uninstall")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("did not stop", result.stdout)
+        self.assertIsNone(holder.poll(), "must not be signalled")
+        self.assertTrue(os.path.exists(os.path.join(run, "broker.lock")), "state must stay")
+        self.assertNotEqual(self.run_("restart").returncode, 0)
+
+    def test_uninstall_waits_for_the_broker_then_cleans_up(self):
+        os.makedirs(self.chrome)
+        self.run_("install")
+        process = self.host()
+        process.stdin.close()  # Chrome closed: no one will start it again
+        process.wait(5)
+        result = self.run_("uninstall")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Stopped the broker", result.stdout)
+        self.assertFalse(os.path.exists(self.env["ADHTAB_RUNTIME_DIR"]))
+
     def test_extension_ids(self):
         os.makedirs(self.chrome)
         self.assertNotEqual(self.run_("install", "--extension-id", "../x").returncode, 0)

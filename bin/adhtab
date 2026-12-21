@@ -11,6 +11,7 @@ Options:
   --extension-id ID  also accept this extension ID (install; repeatable)
   --chrome-dir DIR   another Chrome user data directory
   --purge            also forget panel settings (uninstall)
+  --force            replace or remove a registration ADHTab did not write
 """
 
 import argparse
@@ -56,8 +57,20 @@ def read_manifest(path):
         return None
 
 
-def wanted_manifest(extra):
+def ours(manifest):
+    """A registration ADHTab wrote: its name, and a path to an ADHTab host."""
+    return (isinstance(manifest, dict) and manifest.get("name") == common.HOST_NAME
+            and isinstance(manifest.get("path"), str)
+            and os.path.basename(manifest["path"]) == "adhtab_host.py")
+
+
+def wanted_manifest(extra, current=None):
     ids = list(dict.fromkeys(EXTENSION_IDS + extra))
+    # Keep extension IDs someone added to an ADHTab registration by hand.
+    for origin in (current or {}).get("allowed_origins") or []:
+        match = re.fullmatch(r"chrome-extension://([a-p]{32})/", origin) if isinstance(origin, str) else None
+        if match and match.group(1) not in ids:
+            ids.append(match.group(1))
     return {
         "name": common.HOST_NAME,
         "description": "ADHTab: lists and switches Chrome tabs from the Omarchy bar",
@@ -76,8 +89,12 @@ def install(args):
     if not os.access(HOST, os.X_OK):
         sys.exit("adhtab: %s is not executable" % HOST)
     path = manifest_path(args.chrome_dir)
-    manifest = wanted_manifest(args.extension_id)
-    if read_manifest(path) == manifest:
+    current = read_manifest(path)
+    if os.path.lexists(path) and not ours(current) and not args.force:
+        sys.exit("adhtab: %s exists and was not written by ADHTab, so it was left alone.\n"
+                 "Move it away, or run again with --force to replace it." % path)
+    manifest = wanted_manifest(args.extension_id, current if ours(current) else None)
+    if current == manifest:
         print("Already connected: " + path)
     else:
         os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
@@ -108,35 +125,88 @@ def broker_pid():
         os.close(fd)
 
 
+def is_broker(pid):
+    """True if this PID is an ADHTab broker owned by this user."""
+    try:
+        if os.stat("/proc/%d" % pid).st_uid != os.getuid():
+            return False
+        with open("/proc/%d/cmdline" % pid, "rb") as file:
+            argv = file.read().split(b"\0")
+    except OSError:
+        return False
+    return any(os.path.basename(arg) == b"adhtab_broker.py" for arg in argv)
+
+
 def stop_broker():
+    """Stop the broker. Returns "none", "stopped" or "failed".
+
+    The lock is held for the broker's whole life, so it being free again is
+    proof that it exited. Nothing is signalled unless the PID in the lock file
+    is still an ADHTab broker.
+    """
     pid = broker_pid()
     if pid is None:
-        return False
-    os.kill(pid, signal.SIGTERM)
-    for _ in range(60):
-        if broker_pid() != pid:
-            return True
+        return "failed" if lock_held() else "none"
+    if not is_broker(pid):
+        return "failed"
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    for _ in range(100):
+        if not lock_held():
+            return "stopped"
         time.sleep(0.05)
-    return False
+    return "failed"
+
+
+def lock_held():
+    try:
+        fd = os.open(os.path.join(common.runtime_dir(), "broker.lock"), os.O_RDWR | os.O_NOFOLLOW)
+    except (OSError, RuntimeError):
+        return False
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return False
+    except OSError:
+        return True
+    finally:
+        os.close(fd)
 
 
 def uninstall(args):
     path = manifest_path(args.chrome_dir)
-    if read_manifest(path) is not None or os.path.exists(path):
+    failed = False
+    if ours(read_manifest(path)) or (os.path.lexists(path) and args.force):
         os.unlink(path)
         print("Removed " + path)
+    elif os.path.lexists(path):
+        print("Left %s alone: it was not written by ADHTab (--force removes it)." % path)
+        failed = True
     else:
         print("Nothing to remove in " + args.chrome_dir)
-    if stop_broker():
-        print("Stopped the broker")
-    try:
-        shutil.rmtree(common.runtime_dir())
-    except (OSError, RuntimeError):
-        pass
+    stopped = stop_broker()
+    if stopped == "failed":
+        # Its socket and icons stay until it has really gone.
+        print("The broker did not stop, so its files were kept. Log out, or end it and run this again.")
+        failed = True
+    else:
+        if stopped == "stopped":
+            print("Stopped the broker")
+        if lock_held():
+            # Chrome still had ADHTab open and started a new one.
+            print("Chrome started ADHTab again; it stops once the extension is removed.")
+        else:
+            try:
+                shutil.rmtree(common.runtime_dir())
+            except (OSError, RuntimeError):
+                pass
     if args.purge and os.path.isdir(state_dir()):
         shutil.rmtree(state_dir())
         print("Removed " + state_dir())
     print("\nIn each Chrome profile, remove ADHTab at chrome://extensions.")
+    if failed:
+        sys.exit(1)
 
 
 def live_profiles():
@@ -197,11 +267,13 @@ def main():
     parser.add_argument("--chrome-dir", default=os.path.join(config_home(), "google-chrome"), help=argparse.SUPPRESS)
     parser.add_argument("--json", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--purge", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--force", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.command == "path":
         print(EXTENSION)
     elif args.command == "restart":
-        stop_broker()
+        if stop_broker() == "failed":
+            sys.exit("adhtab: the broker did not stop")
         common.ensure_broker().close()
         print("Broker restarted")
     else:
