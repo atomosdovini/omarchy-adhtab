@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.atomosdovini.adhtab",
+  "name": "ADHTab",
+  "version": "1.0.0",
+  "author": "atomosdovini",
+  "license": "MIT",
+  "repository": "https://github.com/atomosdovini/omarchy-adhtab",
+  "description": "Too many tabs. One shortcut. Find any open Chrome tab, in any profile and on any workspace, and jump straight to it.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "ADHTab",
+    "description": "Search and switch every open Chrome tab",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}

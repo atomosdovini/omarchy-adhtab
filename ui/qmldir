@@ -1,0 +1,18 @@
+singleton Look 1.0 Look.qml
+Avatar 1.0 Avatar.qml
+Chips 1.0 Chips.qml
+Content 1.0 Content.qml
+EmptyState 1.0 EmptyState.qml
+Favicon 1.0 Favicon.qml
+GroupRow 1.0 GroupRow.qml
+IconPress 1.0 IconPress.qml
+KeyCap 1.0 KeyCap.qml
+Label 1.0 Label.qml
+Mark 1.0 Mark.qml
+Matched 1.0 Matched.qml
+Panel 1.0 Panel.qml
+Press 1.0 Press.qml
+SearchField 1.0 SearchField.qml
+SettingsView 1.0 SettingsView.qml
+TabRow 1.0 TabRow.qml
+TextPress 1.0 TextPress.qml

@@ -1,0 +1,20 @@
+[
+  { "name": "Studio", "initial": "S", "color": "blue", "tabs": [
+    { "title": "Inbox (8) — Studio", "host": "mail.google.com", "icon": "mail", "ws": "1", "pinned": true },
+    { "title": "Pull requests · Atlas", "host": "github.com", "icon": "github", "ws": "2", "active": true },
+    { "title": "#engineering — Atlas", "host": "app.slack.com", "icon": "chat", "ws": "3" },
+    { "title": "Team calendar", "host": "calendar.google.com", "icon": "calendar", "ws": "4" },
+    { "title": "Google Play Console", "host": "play.google.com", "icon": "play", "ws": "5" }
+  ] },
+  { "name": "Personal", "initial": "V", "color": "lavender", "tabs": [
+    { "title": "Inbox (3) — Personal", "host": "mail.google.com", "icon": "mail", "ws": "1" },
+    { "title": "Omarchy desktop setups", "host": "youtube.com", "icon": "video", "ws": "2", "audible": true },
+    { "title": "Plugin ideas", "host": "chatgpt.com", "icon": "assistant", "ws": "3" },
+    { "title": "atomosdovini / ricekit", "host": "github.com", "icon": "github", "ws": "4" }
+  ] },
+  { "name": "Nodau", "initial": "N", "color": "mint", "tabs": [
+    { "title": "Website exploration", "host": "figma.com", "icon": "design", "ws": "3" },
+    { "title": "nodau / website", "host": "github.com", "icon": "github", "ws": "4" },
+    { "title": "Landing page", "host": "claude.ai", "icon": "spark", "ws": "5" }
+  ] }
+]

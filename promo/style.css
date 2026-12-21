@@ -1,0 +1,30 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { width: var(--w); height: var(--h); overflow: hidden; }
+body {
+  font-family: "Noto Sans", sans-serif; color: #e6e9f8;
+  background: radial-gradient(120% 90% at 85% 10%, #33296b 0%, transparent 55%),
+              radial-gradient(90% 80% at 0% 100%, #16305c 0%, transparent 60%), #10121f;
+  display: flex; align-items: center; position: relative;
+}
+.mono { font-family: "JetBrainsMono Nerd Font", monospace; }
+.brand { display: flex; align-items: center; gap: 16px; font: 700 34px "JetBrainsMono Nerd Font", monospace; color: #fff; }
+.brand img { width: 46px; filter: invert(72%) sepia(43%) saturate(1270%) hue-rotate(196deg) brightness(101%); }
+h1 { font-weight: 800; letter-spacing: -0.025em; line-height: 1.04; color: #fff; }
+h1 em { font-style: normal; color: #8fb2ff; }
+p.lead { color: #aeb6d8; line-height: 1.45; }
+.panel { filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)) drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px;
+  background: rgba(143,178,255,.10); border: 1px solid rgba(143,178,255,.28); color: #cfd8ff; font-size: 19px; }
+.keys { display: flex; gap: 10px; align-items: center; color: #aeb6d8; font-size: 20px; }
+kbd { font: 600 18px "JetBrainsMono Nerd Font", monospace; color: #e6e9f8; border: 1px solid #4b5377; border-bottom-width: 3px;
+  border-radius: 8px; padding: 5px 11px; background: #1b1e33; }
+.pill { display: inline-flex; align-items: center; gap: 0; padding: 5px 12px 5px 6px; border-radius: 999px;
+  border: 1.5px solid #4b5377; background: #1a1c2e; }
+.pill span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; margin-right: -7px;
+  font: 700 15px "JetBrainsMono Nerd Font", monospace; color: #10121f; border: 2px solid #1a1c2e; }
+.pill b { margin-left: 16px; font: 600 19px "JetBrainsMono Nerd Font", monospace; color: #e6e9f8; }
+.s { background: #74b0ff } .v { background: #b492ff } .n { background: #8cf0c9 }
+.list { list-style: none; padding: 0; display: grid; gap: 20px; }
+.list li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; font-size: 23px; color: #d7dcf3; line-height: 1.35; }
+.list li i { font: normal 26px "JetBrainsMono Nerd Font"; color: #8fb2ff; }
+.list small { display: block; color: #98a1c6; font-size: 18px; margin-top: 3px; }

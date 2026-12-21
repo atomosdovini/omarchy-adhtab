@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ADHTab</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/128.png" width="36" height="36" alt="">
+    <h1>ADHTab</h1>
+  </header>
+  <p class="status" id="status" role="status"><span></span><b></b></p>
+  <div class="fix" id="fix" hidden>
+    <p>In the ADHTab panel on your desktop, open Settings and choose <b>Connect Chrome</b>. Or run this in a terminal:</p>
+    <code>~/.config/omarchy/plugins/io.github.atomosdovini.adhtab/bin/adhtab install</code>
+  </div>
+  <form id="form" autocomplete="off">
+    <h2>This Chrome profile</h2>
+    <div class="preview"><i id="badge"></i><span id="shown"></span></div>
+    <label for="name">Name</label>
+    <input id="name" maxlength="40" placeholder="Work, Personal, a client…">
+    <label for="initial">Initial</label>
+    <input id="initial" maxlength="2" size="2">
+    <fieldset>
+      <legend>Color</legend>
+      <div id="colors"></div>
+    </fieldset>
+  </form>
+  <p class="note">This name lives in this profile on this computer. ADHTab has no account, sends nothing over the network, and never reads page content.</p>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

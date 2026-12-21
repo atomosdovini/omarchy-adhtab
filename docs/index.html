@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADHTab: every Chrome tab, one shortcut</title>
+<meta name="description" content="An Omarchy plugin and Chrome extension that lists every open tab from every Chrome profile, and switches to the one you pick.">
+<meta property="og:title" content="ADHTab: too many tabs, one shortcut">
+<meta property="og:description" content="Every open Chrome tab, from every profile, in one Omarchy panel.">
+<meta property="og:image" content="https://atomosdovini.github.io/omarchy-adhtab/media/cover.png">
+<link rel="icon" href="media/mark.svg">
+<style>
+  :root { --bg: #10121f; --card: #181a2b; --line: #2a2e48; --text: #e6e9f8; --soft: #aeb6d8; --faint: #8189ad; --accent: #8fb2ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Inter", "Noto Sans", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { background: radial-gradient(90% 120% at 90% 0%, #33296b 0%, transparent 60%), radial-gradient(70% 90% at 0% 100%, #16305c 0%, transparent 60%); padding: 28px 0 72px; }
+  nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 64px; }
+  .logo { display: flex; gap: 10px; align-items: center; font: 700 20px ui-monospace, "JetBrains Mono", monospace; color: #fff; text-decoration: none; }
+  .logo img { width: 30px; filter: invert(72%) sepia(43%) saturate(1270%) hue-rotate(196deg) brightness(101%); }
+  nav a.gh { color: var(--soft); text-decoration: none; font-size: 15px; }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  h1 { font-size: clamp(40px, 6vw, 66px); line-height: 1.03; letter-spacing: -0.025em; margin: 0 0 22px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 20px; color: var(--soft); margin: 0 0 30px; }
+  .buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #0b1020; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--text); }
+  .two > *, .hero > * { min-width: 0; }
+  .shot { width: 100%; height: auto; filter: drop-shadow(0 30px 50px rgba(0,0,0,.5)); }
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 34px; letter-spacing: -0.015em; margin: 0 0 12px; }
+  h3 { margin: 0 0 6px; font-size: 19px; }
+  .sub { color: var(--soft); margin: 0 0 36px; max-width: 680px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .card p { color: var(--soft); margin: 0; font-size: 16px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  pre { background: #0b0d18; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 ui-monospace, "JetBrains Mono", monospace; color: #d7dcf3; }
+  ol { padding-left: 22px; } ol li { margin-bottom: 14px; }
+  kbd { font: 600 13px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  td, th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 600; }
+  code { font: 14px ui-monospace, "JetBrains Mono", monospace; color: #d7dcf3; }
+  footer { padding: 40px 0 60px; color: var(--faint); font-size: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 820px) { .hero, .two, .grid { grid-template-columns: 1fr; } nav { margin-bottom: 36px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav><a class="logo" href="./"><img src="media/mark.svg" alt="">ADHTab</a><a class="gh" href="https://github.com/atomosdovini/omarchy-adhtab">GitHub →</a></nav>
+    <div class="hero">
+      <div>
+        <h1>Too many tabs.<br><em>One shortcut.</em></h1>
+        <p class="lead">Every open Chrome tab, from every profile, in one Omarchy panel. Type a few letters, press Enter, and you are in that tab: in its own window, on its own workspace. Because closing tabs is not an option.</p>
+        <div class="buttons"><a class="btn primary" href="#install">Install</a><a class="btn ghost" href="#how">How it works</a></div>
+      </div>
+      <img class="shot" src="media/overview.png" alt="The ADHTab panel listing twelve tabs in three Chrome profiles">
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="grid">
+      <div class="card"><h3>All profiles, one list</h3><p>Work, personal, clients: each Chrome profile is a group with its own letter and colour.</p></div>
+      <div class="card"><h3>Search everything at once</h3><p>Titles, websites and profile names together. <code>work github</code> finds exactly what you mean.</p></div>
+      <div class="card"><h3>The exact tab</h3><p>No duplicates, no reloads. ADHTab switches to the tab you picked, or tells you why it could not.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap two">
+    <div>
+      <h2>Two pieces that work together</h2>
+      <p class="sub">ADHTab is an <b>Omarchy plugin</b> and a small <b>Chrome extension</b>. You need both.</p>
+      <ol>
+        <li><b>The extension</b> sits in each Chrome profile. It reads the title and website of open tabs and can bring one to the front. That is all it does.</li>
+        <li><b>The plugin</b> is the button and panel in your Omarchy bar. It includes a small local program that Chrome talks to through <i>native messaging</i>, Chrome's standard way for an extension to reach an app on your computer.</li>
+        <li>When you press Enter, the plugin asks the extension to select the tab, then makes sure Hyprland really brought its window to the front.</li>
+      </ol>
+    </div>
+    <img class="shot" src="media/search.png" alt="Searching for github shows one matching tab in each profile">
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap two">
+    <div>
+      <h2>Install in five minutes</h2>
+      <p class="sub">You need Omarchy and the stable Google Chrome.</p>
+      <ol>
+        <li>Add the plugin:
+          <pre>omarchy plugin add https://github.com/atomosdovini/omarchy-adhtab --enable</pre></li>
+        <li>Click ADHTab on the bar, then <b>Show me how</b> and <b>Connect Chrome</b>.</li>
+        <li>In Chrome, open <code>chrome://extensions</code>, turn on <b>Developer mode</b>, choose <b>Load unpacked</b> and pick the folder that ADHTab's <b>Copy folder</b> button gives you.</li>
+        <li>Name the profile. Repeat steps 3 and 4 in every profile you want to see.</li>
+      </ol>
+      <p class="sub">Optional shortcut, free in a stock Omarchy. Add to <code>~/.config/hypr/bindings.lua</code>:</p>
+      <pre>o.bind("SUPER + B", "ADHTab", "omarchy-shell shell toggle io.github.atomosdovini.adhtab")</pre>
+    </div>
+    <img class="shot" src="media/settings.png" alt="ADHTab settings with connected profiles and setup steps">
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Keys</h2>
+    <p class="sub">Typing always searches. <kbd>↑</kbd> <kbd>↓</kbd> choose, <kbd>Enter</kbd> switches, <kbd>Tab</kbd> reaches the filters and buttons, <kbd>Esc</kbd> clears the search and then closes.</p>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap two">
+    <div>
+      <h2>Private by design</h2>
+      <p class="sub">No server, no account, no telemetry and no network listener. Tab lists stay in memory on your computer.</p>
+      <table>
+        <tr><th>Leaves Chrome</th><td>Title, hostname, tab and window numbers, a small icon, and whether a tab is active, pinned, playing or muted</td></tr>
+        <tr><th>Never</th><td>Paths, query strings, history, cookies, page content. Incognito and guest windows are left out.</td></tr>
+      </table>
+      <p><a href="privacy.html">Full privacy policy</a></p>
+    </div>
+    <img class="shot" src="media/light.png" alt="ADHTab in a light Omarchy theme">
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Remove it</h2>
+    <pre>~/.config/omarchy/plugins/io.github.atomosdovini.adhtab/bin/adhtab uninstall --purge
+omarchy plugin remove io.github.atomosdovini.adhtab</pre>
+    <p class="sub">Then remove the extension at <code>chrome://extensions</code> in each profile.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">MIT licensed. Made by <a href="https://github.com/atomosdovini">atomosdovini</a>. Not affiliated with Google or Omarchy. All tabs shown are invented; names and icons belong to their owners.</div>
+</footer>
+</body>
+</html>
