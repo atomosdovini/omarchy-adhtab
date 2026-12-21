@@ -7,7 +7,7 @@ Because closing tabs is not an option.</p>
 
 <p align="center"><a href="https://atomosdovini.github.io/omarchy-adhtab/">Website</a> · <a href="#get-started">Get started</a> · <a href="https://atomosdovini.github.io/omarchy-adhtab/privacy.html">Privacy</a></p>
 
-![ADHTab showing twelve tabs in three Chrome profiles, and a search for github](preview.png)
+![ADHTab showing twelve tabs in three Chrome profiles, and a search for github](preview.png?v=2)
 
 ADHTab is two pieces: an **Omarchy plugin** (the bar button and panel) and a small **Chrome
 extension** in each profile. It lists every open Google Chrome tab from all your profiles in one Omarchy panel. Type a few
@@ -72,7 +72,7 @@ o.bind("SUPER + B", "ADHTab", "omarchy-shell shell toggle io.github.atomosdovini
   window is which, usually after you have used that window once. Until then the space stays empty.
 - The gear holds the options: show domains, show the count on the bar, compact rows.
 
-![A light theme](docs/media/light.png)
+![A light theme](docs/media/light.png?v=2)
 
 ## Privacy
 
