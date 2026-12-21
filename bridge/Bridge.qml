@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import "Rows.js" as Rows
 
 // The widget's side of the broker: live sessions, switch requests, and the
@@ -24,6 +25,7 @@ Singleton {
     readonly property string runtimeDir: Quickshell.env("ADHTAB_RUNTIME_DIR") || Quickshell.env("XDG_RUNTIME_DIR") + "/adhtab"
 
     signal switched(int request, bool ok, string code)
+    signal acted(int request, bool ok, string code)
 
     property var live: ({})
     property int nextRequest: 1
@@ -41,6 +43,30 @@ Singleton {
         return send({ t: "activate", req: request, session: session, tab: tab }) ? request : 0
     }
     function openProfileOptions(session) { send({ t: "options", session: session }) }
+    function closeTab(session, tab) {
+        var request = nextRequest++
+        return send({ t: "close", req: request, session: session, tab: tab }) ? request : 0
+    }
+    function muteTab(session, tab, muted) {
+        var request = nextRequest++
+        return send({ t: "mute", req: request, session: session, tab: tab, muted: muted }) ? request : 0
+    }
+
+    // Chrome announces what it plays over MPRIS, like any media player. Its
+    // track title is the page's media title, which the tab title contains.
+    // Only Chrome's own players are looked at, never Spotify and the like.
+    readonly property var chromePlayers: (Mpris.players ? Mpris.players.values : []).filter(function (p) {
+        return /chrom/i.test((p.dbusName || "") + " " + (p.desktopEntry || "") + " " + (p.identity || ""))
+    })
+    function playerFor(tab) {
+        if (!tab) return null
+        var players = chromePlayers
+        for (let i = 0; i < players.length; i++) {
+            const title = players[i].trackTitle || ""
+            if (title.length >= 3 && players[i].canTogglePlaying && tab.title.indexOf(title) !== -1) return players[i]
+        }
+        return null
+    }
 
     function receive(line) {
         var message
@@ -60,6 +86,9 @@ Singleton {
             break
         case "result":
             switched(message.req, message.ok === true, String(message.code || ""))
+            break
+        case "done":
+            acted(message.req, message.ok === true, String(message.code || ""))
             break
         }
     }
@@ -132,6 +161,7 @@ Singleton {
     property bool showDomains: true
     property bool showCount: true
     property bool compact: false
+    property bool showSpaces: false
     property var collapsed: ({})
     property bool restored: false
 
@@ -141,7 +171,7 @@ Singleton {
         id: saveSoon
         interval: 200
         onTriggered: stateFile.setText(JSON.stringify({
-            showDomains: root.showDomains, showCount: root.showCount, compact: root.compact, collapsed: root.collapsed
+            showDomains: root.showDomains, showCount: root.showCount, compact: root.compact, showSpaces: root.showSpaces, collapsed: root.collapsed
         }, null, 2) + "\n")
     }
     FileView {
@@ -157,6 +187,7 @@ Singleton {
             root.showDomains = saved.showDomains !== false
             root.showCount = saved.showCount !== false
             root.compact = saved.compact === true
+            root.showSpaces = saved.showSpaces === true
             if (saved.collapsed && typeof saved.collapsed === "object") root.collapsed = saved.collapsed
         }
     }

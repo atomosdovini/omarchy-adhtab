@@ -26,6 +26,7 @@ IDLE_EXIT = 20
 MAX_ICONS = 600
 MAX_BACKLOG = 8 * 1024 * 1024
 CODES = {"gone", "blocked", "error"}
+ACTIONS = {"close", "mute"}  # tab actions an extension may offer in its hello
 
 
 def build():
@@ -85,6 +86,7 @@ class Session(Client):
         self.focus_at = 0.0
         self.quiet_until = 0.0  # focus reports until then answer our own request
         self.asked = set()
+        self.can = frozenset()  # actions this extension version handles
 
     def windows(self):
         return sorted({tab["win"] for tab in self.tabs.values()})
@@ -158,6 +160,8 @@ class Broker:
             while (message := await self.read(reader)) is not None:
                 if message["t"] == "activate":
                     asyncio.ensure_future(self.activate(client, message))
+                elif message["t"] in ACTIONS:
+                    asyncio.ensure_future(self.act(client, message))
                 elif message["t"] == "options":
                     session = self.sessions.get(message.get("session"))
                     if session:
@@ -191,6 +195,8 @@ class Broker:
                 raise ProtocolError("bad instance")
             session.instance = instance
             session.profile = common.clean_profile(message.get("profile"))
+            can = message.get("can")
+            session.can = frozenset(a for a in can if a in ACTIONS) if isinstance(can, list) and len(can) <= 8 else frozenset()
             session.tabs, session.seq = {}, None
             for other in list(self.sessions.values()):
                 # The same browser run reconnected before its old pipe closed.
@@ -305,7 +311,7 @@ class Broker:
             row.update(icon=path, tone=tone, ws=spaces[tab["win"]])
             tabs.append(row)
         return {"t": "session", "id": session.id, "key": key, "order": session.order,
-                "profile": profile, "truncated": session.truncated, "tabs": tabs}
+                "profile": profile, "truncated": session.truncated, "can": sorted(session.can), "tabs": tabs}
 
     def flush(self):
         self._flush = None
@@ -341,6 +347,45 @@ class Broker:
             pass
         ui.send({"t": "result", "req": request if isinstance(request, int) else 0,
                  "ok": code == "", "code": code})
+
+    async def act(self, ui, message):
+        """Close or mute one tab, if its extension knows how."""
+        request = message.get("req")
+        code = "error"
+        try:
+            code = await self.ask(message)
+        except (ProtocolError, asyncio.TimeoutError, OSError):
+            pass
+        ui.send({"t": "done", "req": request if isinstance(request, int) else 0, "ok": code == "", "code": code})
+
+    async def ask(self, message):
+        kind = message["t"]
+        session = self.sessions.get(message.get("session"))
+        if session is None or session.profile is None:
+            return "offline"
+        if kind not in session.can:
+            return "update"
+        tab_id = common.clean_int(message.get("tab"))
+        if tab_id not in session.tabs:
+            return "gone"
+        order = {"t": kind, "req": "%x" % next(self.counter), "instance": session.instance, "tab": tab_id}
+        if kind == "mute":
+            if not isinstance(message.get("muted"), bool):
+                raise ProtocolError("bad mute")
+            order["muted"] = message["muted"]
+        future = asyncio.get_running_loop().create_future()
+        self.waiting[order["req"]] = (session, future)
+        try:
+            session.send(order)
+            result = await asyncio.wait_for(future, 4)
+        except asyncio.TimeoutError:
+            return "timeout"
+        finally:
+            del self.waiting[order["req"]]
+        if result.get("ok") is True:
+            return ""
+        code = result.get("code")
+        return code if code in CODES else "error"
 
     async def switch(self, message):
         """Bring one exact tab to the front. Returns "" or why it did not."""

@@ -44,6 +44,7 @@ QtObject {
         search: "\u{f0349}", close: "\u{f0156}", gear: "\u{f08bb}", minus: "\u{f0374}", plus: "\u{f0415}",
         down: "\u{f0140}", right: "\u{f0142}", back: "\u{f0141}", sound: "\u{f057e}", muted: "\u{f0581}",
         pin: "\u{f0403}", web: "\u{f059f}", enter: "\u{f0311}", up: "\u{f005d}", arrow: "\u{f0045}",
-        alert: "\u{f0026}", check: "\u{f012c}", link: "\u{f0337}", copy: "\u{f018f}", edit: "\u{f03eb}"
+        alert: "\u{f0026}", check: "\u{f012c}", link: "\u{f0337}", copy: "\u{f018f}", edit: "\u{f03eb}",
+        play: "\u{f040a}", pause: "\u{f03e4}", shut: "\u{f0156}"
     })
 }

@@ -87,6 +87,10 @@ async function receive(message) {
     case "activate":
       send({ t: "result", req: message.req, ...(await activate(message)) });
       break;
+    case "close":
+    case "mute":
+      send({ t: "result", req: message.req, ...(await act(message)) });
+      break;
     case "options":
       await openOptions();
       break;
@@ -97,7 +101,7 @@ async function introduce() {
   const { profile, instance } = await whoAmI();
   attached = true;
   sent = null;
-  send({ t: "hello", v: PROTOCOL, instance, profile });
+  send({ t: "hello", v: PROTOCOL, instance, profile, can: ["close", "mute"] });
   schedule();
 }
 
@@ -194,6 +198,29 @@ async function activate({ instance, tab: tabId }) {
     // Wayland, Chrome believes so as soon as it has asked.
     return { ok: true, win: windowId, was: focused };
   } catch (error) {
+    const exists = await chrome.tabs.get(tabId).then(() => true, () => false);
+    return { ok: false, code: exists ? "error" : "gone" };
+  }
+}
+
+// Close a tab, or mute or unmute it. Only the tab named, only in this profile.
+async function act({ t, instance, tab: tabId, muted }) {
+  const me = await whoAmI();
+  if (instance !== me.instance) return { ok: false, code: "gone" };
+  let tab;
+  try {
+    tab = await chrome.tabs.get(tabId);
+  } catch {
+    schedule();
+    return { ok: false, code: "gone" };
+  }
+  if (tab.incognito || !(await isOrdinary(tab.windowId))) return { ok: false, code: "gone" };
+  try {
+    if (t === "close") await chrome.tabs.remove(tabId);
+    else if (t === "mute" && typeof muted === "boolean") await chrome.tabs.update(tabId, { muted });
+    else return { ok: false, code: "error" };
+    return { ok: true };
+  } catch {
     const exists = await chrome.tabs.get(tabId).then(() => true, () => false);
     return { ok: false, code: exists ? "error" : "gone" };
   }

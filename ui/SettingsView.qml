@@ -81,6 +81,7 @@ Flickable {
         Heading { text: "Panel" }
         Option { title: "Show domains"; note: "The website, next to each title"; on: Bridge.showDomains; onPressed: Bridge.remember("showDomains", !on) }
         Option { title: "Show count in the bar"; note: "How many tabs are open"; on: Bridge.showCount; onPressed: Bridge.remember("showCount", !on) }
+        Option { title: "Show workspaces"; note: "The Hyprland workspace of each tab"; on: Bridge.showSpaces; onPressed: Bridge.remember("showSpaces", !on) }
         Option { title: "Compact rows"; note: "Fit more tabs on screen"; on: Bridge.compact; onPressed: Bridge.remember("compact", !on) }
 
         Heading { text: Bridge.sessions.length ? "Connected profiles" : "Connect Chrome" }

@@ -108,12 +108,24 @@ class DemoBroker(broker.Broker):
                          "audible": tab.get("audible", False), "muted": False, "icon": key})
         wire = Wire()
         session = broker.Session(wire, None, next(self.counter))
-        wire.handler = lambda message: message["t"] == "need" and self.from_browser(
-            session, {"t": "icons", "items": [icons[k] for k in message["icons"]]})
+        def handle(message):
+            if message["t"] == "need":
+                self.from_browser(session, {"t": "icons", "items": [icons[k] for k in message["icons"]]})
+            elif message["t"] in ("close", "mute"):
+                tab = session.tabs.get(message["tab"])
+                if tab and message["t"] == "close":
+                    del session.tabs[message["tab"]]
+                elif tab:
+                    session.tabs[message["tab"]] = dict(tab, muted=message["muted"])
+                print(message["t"], tab and tab["title"], message.get("muted", ""), flush=True)
+                self.from_browser(session, {"t": "result", "req": message["req"], "ok": bool(tab),
+                                            **({} if tab else {"code": "gone"})})
+                self.changed()
+        wire.handler = handle
         self.sessions[session.id] = session
         identity = hashlib.sha256(profile["name"].encode()).hexdigest()[:32]
         self.from_browser(session, {"t": "hello", "v": 1, "instance": identity, "profile": {
-            "id": identity, "name": profile["name"], "initial": profile["initial"], "color": profile["color"], "created": number + 1}})
+            "id": identity, "name": profile["name"], "initial": profile["initial"], "color": profile["color"], "created": number + 1}, "can": ["close", "mute"]})
         self.from_browser(session, {"t": "snapshot", "seq": 1, "tabs": tabs})
 
 

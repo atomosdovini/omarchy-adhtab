@@ -6,15 +6,15 @@
 <style>body{max-width:720px;margin:48px auto;padding:0 24px;background:#10121f;color:#e6e9f8;font:17px/1.65 "Inter","Noto Sans",system-ui,sans-serif}a{color:#8fb2ff}h1{letter-spacing:-.02em}h2{margin-top:36px;font-size:22px}code{font:14px ui-monospace,monospace}</style>
 <p><a href="./">← ADHTab</a></p>
 <h1>Privacy policy</h1>
-<p>Last updated 21 December 2026. This covers the ADHTab Chrome extension and the ADHTab Omarchy plugin.</p>
+<p>Last updated 21 December 2026 (version 1.1). This covers the ADHTab Chrome extension and the ADHTab Omarchy plugin.</p>
 <h2>What ADHTab handles</h2>
-<p>For each open tab in a normal Chrome window: its title, the hostname of its address (for example <code>github.com</code>), Chrome's tab and window numbers, its site icon from Chrome's own cache, and whether it is active, pinned, playing audio or muted. It also stores the name, letter and colour you give each profile.</p>
+<p>For each open tab in a normal Chrome window: its title, the hostname of its address (for example <code>github.com</code>), Chrome's tab and window numbers, its site icon from Chrome's own cache, and whether it is active, pinned, playing audio or muted. It also stores the name, letter and colour you give each profile. To put a play or pause button on the right tab, the Omarchy plugin reads the title of the media Chrome is playing from your desktop's media players (MPRIS), on the same computer.</p>
 <h2>What ADHTab never handles</h2>
 <p>Paths, query strings and fragments of addresses, browsing history, cookies, passwords, form data or page content. Incognito and guest windows are never read. If a page has no title and Chrome shows its address instead, ADHTab replaces that with the hostname.</p>
 <h2>Where the data goes</h2>
 <p>Only to the ADHTab program on the same computer, through Chrome's native messaging. It is kept in memory, and site icons in a private folder in <code>$XDG_RUNTIME_DIR</code> that is emptied when ADHTab stops and when you log out. Nothing is sent over the network, sold, shared or used for advertising. There are no analytics and no accounts.</p>
 <h2>Permissions</h2>
-<p><b>tabs</b>: read titles and addresses of open tabs (addresses are cut to the hostname inside the extension). <b>favicon</b>: read site icons from Chrome's cache. <b>nativeMessaging</b>: talk to the ADHTab program on this computer. <b>storage</b>: remember the profile name, letter and colour.</p>
+<p><b>tabs</b>: read titles and addresses of open tabs (addresses are cut to the hostname inside the extension), and close or mute a tab when you ask from the panel. <b>favicon</b>: read site icons from Chrome's cache. <b>nativeMessaging</b>: talk to the ADHTab program on this computer. <b>storage</b>: remember the profile name, letter and colour.</p>
 <h2>Removing your data</h2>
 <p>Run <code>adhtab uninstall --purge</code> and remove the extension. That deletes everything ADHTab stored.</p>
 <h2>Contact</h2>

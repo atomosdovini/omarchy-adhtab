@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Close a tab from the panel (`Ctrl+W` or the `×` button), mute or unmute it (`Ctrl+M`), and pause or play its video or music (`Ctrl+Space`)
+- Buttons show on the tab under the pointer and on the selected one
+- Workspace numbers are now an option, off by default
+- Extension 1.1.0: closes and mutes the tab the panel names; same permissions as before
+
 ## 1.0.3
 
 - Cleanup and broker startup take the lock through the same function; cleanup creates the lock file when it is missing and holds it before looking at the runtime folder

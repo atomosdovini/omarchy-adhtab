@@ -35,3 +35,10 @@ only, and nobody's real profile. **Fixture** means invented data or a mock.
 - Third-party bars such as Archipelago
 - Screen readers. Controls have accessible names, but nobody has listened to them.
 - The Chrome Web Store version
+
+## 1.1.0: close, mute, pause and play
+
+- Broker and extension: unit tests route close and mute to the right profile only, refuse other runs, closed and incognito tabs, malformed requests, and tell an older extension apart ("update").
+- Panel, in the lab with the demo broker and a fake Chrome MPRIS player on a private session bus: `Ctrl+Space` paused it, `Ctrl+M` muted the tab, `Ctrl+W` and the `×` button closed tabs, and buttons show on the hovered and selected rows.
+- Not yet checked against real Chrome and YouTube at the time of release.
+

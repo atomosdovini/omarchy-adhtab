@@ -110,9 +110,28 @@ FocusScope {
         if (pending) overdue.restart()
         else trouble = "offline"
     }
+    // Closing and muting answer in the footer only when they fail.
+    property int acting: 0
+    function act(kind, row) {
+        if (!row || row.kind !== "tab") return
+        trouble = ""
+        if (row.can.indexOf(kind) === -1) { trouble = "act-update"; return }
+        acting = kind === "close" ? Bridge.closeTab(row.session, row.tab.id)
+                                  : Bridge.muteTab(row.session, row.tab.id, !row.tab.muted)
+        if (!acting) trouble = "act-offline"
+    }
+    function playPause(row) {
+        var player = row && row.kind === "tab" ? Bridge.playerFor(row.tab) : null
+        if (player) player.togglePlaying()
+    }
     Timer { id: overdue; interval: 6000; onTriggered: { root.pending = 0; root.trouble = "timeout" } }
     Connections {
         target: Bridge
+        function onActed(request, ok, code) {
+            if (request !== root.acting) return
+            root.acting = 0
+            if (!ok) root.trouble = "act-" + (code || "error")
+        }
         function onSwitched(request, ok, code) {
             if (request !== root.pending) return
             overdue.stop()
@@ -134,8 +153,12 @@ FocusScope {
         gone: "That tab was just closed.",
         offline: "That Chrome profile disconnected.",
         blocked: "The tab is ready, but its window did not come to the front.",
-        timeout: "Chrome did not answer in time."
-    })[trouble] || "Chrome could not switch to that tab."
+        timeout: "Chrome did not answer in time.",
+        "act-update": "Update the ADHTab extension in that profile to close or mute tabs from here.",
+        "act-gone": "That tab was already closed.",
+        "act-offline": "That Chrome profile disconnected.",
+        "act-timeout": "Chrome did not answer in time."
+    })[trouble] || (trouble.indexOf("act-") === 0 ? "Chrome could not do that." : "Chrome could not switch to that tab.")
 
     // --- folding ------------------------------------------------------------------
 
@@ -171,6 +194,9 @@ FocusScope {
         else if (event.key === Qt.Key_Up || (ctrl && (event.key === Qt.Key_P || event.key === Qt.Key_K))) move(-1)
         else if (event.key === Qt.Key_PageDown) move(1, 8)
         else if (event.key === Qt.Key_PageUp) move(-1, 8)
+        else if (ctrl && event.key === Qt.Key_W) { if (!event.isAutoRepeat) act("close", rowOf[selected]) }
+        else if (ctrl && event.key === Qt.Key_M) { if (!event.isAutoRepeat) act("mute", rowOf[selected]) }
+        else if (ctrl && event.key === Qt.Key_Space) { if (!event.isAutoRepeat) playPause(rowOf[selected]) }
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             if (!event.isAutoRepeat) go(rowOf[selected])
         } else if (event.key === Qt.Key_Slash && !ctrl && (search.text.length === 0 || !search.input.activeFocus)) search.focusInput()
@@ -329,6 +355,8 @@ FocusScope {
                             if (gate.moved(item, mouse) && root.selected !== slot.modelData) root.select(slot.index)
                         }
                         onChosen: { root.select(slot.index); root.go(slot.row) }
+                        onCloseTab: root.act("close", slot.row)
+                        onToggleMute: root.act("mute", slot.row)
                     }
                 }
             }

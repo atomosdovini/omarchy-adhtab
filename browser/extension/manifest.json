@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ADHTab",
-  "version": "1.0.0",
-  "description": "Lets the ADHTab widget on your Omarchy desktop list this profile's open tabs and switch to one.",
+  "version": "1.1.0",
+  "description": "Lets the ADHTab widget on your Omarchy desktop list this profile's open tabs, switch to one, close it or mute it.",
   "author": "atomosdovini",
   "homepage_url": "https://github.com/atomosdovini/omarchy-adhtab",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArJ6HgDI7CazHE9JYA7uTgymH360qB9v4PSq/ZTy+SyDAn9w6xIfyQDvOvvJOQslXbRTP+AyRJWuAnJumwQ+5BkMJu6a2UI1HAtCki1jcRgrQfFx9j0FXNdWHCUScMoMAMDXvK2ooQaJ/V/AXSuBWm0vWGwNv8pjLUsGtcKmy1mepp5iqJiJquSMm2Aot1EV44plHbhWOa39Pcm6qxKVhvBobtPLCxbDQ4kdXUEsqO3nTz3B0C5l8ply0S5aAOPq/Dq22rcu8mEtT+B7JlLW4PlTEu0vF5Mlj6KIGffClPLsVE9goSSIKRN+Fn0njWlerhwyFbmTOnztq+JLttOvO/QIDAQAB",

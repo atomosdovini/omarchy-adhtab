@@ -351,6 +351,35 @@ class BrokerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["code"], "gone")
 
 
+    async def test_close_and_mute_go_to_the_right_profile(self):
+        chrome = await self.attach("browser")
+        chrome.send({"t": "hello", "v": 1, "instance": "a" * 32, "can": ["close", "mute", "format-disk"],
+                     "profile": {"id": "a" * 32, "name": "Work", "initial": "", "color": "blue", "created": 1}})
+        chrome.send({"t": "snapshot", "seq": 1, "tabs": [tab(1), tab(2)]})
+        old = await self.profile("b", "Old", [tab(1)])  # an extension from before close and mute
+        ui, found = await self.ui(2)
+        self.assertEqual((found["Work"]["can"], found["Old"]["can"]), (["close", "mute"], []))
+
+        async def browser(kind, **expect):
+            order = await chrome.read(kind)
+            self.assertEqual({k: order[k] for k in expect}, expect)
+            chrome.send({"t": "result", "req": order["req"], "ok": True})
+
+        ui.send({"t": "close", "req": 7, "session": found["Work"]["id"], "tab": 2})
+        _, done = await asyncio.gather(browser("close", tab=2, instance="a" * 32), ui.read("done"))
+        self.assertEqual((done["req"], done["ok"]), (7, True))
+        ui.send({"t": "mute", "req": 8, "session": found["Work"]["id"], "tab": 1, "muted": True})
+        _, done = await asyncio.gather(browser("mute", tab=1, muted=True), ui.read("done"))
+        self.assertTrue(done["ok"])
+
+        ui.send({"t": "close", "req": 9, "session": found["Old"]["id"], "tab": 1})
+        self.assertEqual((await ui.read("done"))["code"], "update")
+        ui.send({"t": "close", "req": 10, "session": found["Work"]["id"], "tab": 99})
+        self.assertEqual((await ui.read("done"))["code"], "gone")
+        ui.send({"t": "mute", "req": 11, "session": found["Work"]["id"], "tab": 1, "muted": "yes"})
+        self.assertEqual((await ui.read("done"))["code"], "error")
+
+
 class Cleaning(unittest.TestCase):
     def test_text(self):
         clean = common.clean_text

@@ -64,13 +64,19 @@ o.bind("SUPER + B", "ADHTab", "omarchy-shell shell toggle io.github.atomosdovini
 | `↑` `↓` | Choose a tab (`Ctrl+P` and `Ctrl+N` too) |
 | `PageUp` `PageDown` | Move eight tabs |
 | `Enter` or click | Switch to it |
+| `Ctrl+W` or `×` | Close the tab |
+| `Ctrl+M` | Mute or unmute it, when it plays sound |
+| `Ctrl+Space` | Pause or play its video or music |
 | `Tab` | Reach the filters, group headers and buttons |
 | `Esc` | Clear the search, then close |
 
 - The **small dot** marks the tab on show in each Chrome window.
-- The **outlined number** is the window's workspace. It appears once ADHTab knows for certain which
-  window is which, usually after you have used that window once. Until then the space stays empty.
-- The gear holds the options: show domains, show the count on the bar, compact rows.
+- Point at a tab, or select it, for its buttons: pause or play, mute, close.
+- Pause and play use what Chrome already tells your desktop about the media it plays (MPRIS, the
+  same as your media keys). The button shows on the tab whose title holds Chrome's media title.
+- The gear holds the options: show domains, show the count on the bar, show workspaces, compact rows.
+  **Show workspaces** adds each window's Hyprland workspace, once ADHTab knows it for certain.
+- Closing and muting need version 1.1 of the extension; with an older one the panel says so.
 
 ![A light theme](docs/media/light.png?v=2)
 
@@ -80,13 +86,14 @@ ADHTab has no server, no telemetry and no network listener. Tab lists stay in me
 that only your user can open.
 
 What leaves Chrome is the title, the hostname, tab and window numbers, a small icon, and whether the
-tab is active, pinned, playing or muted. Paths, query strings, history, cookies and page content do
+tab is active, pinned, playing or muted. To show its play button, the panel reads the title of
+the media Chrome is playing from your desktop's media players (MPRIS), on this computer. Paths, query strings, history, cookies and page content do
 not. If a page has no title, Chrome shows its address instead; ADHTab replaces that with the
 hostname. Incognito and guest windows are never included.
 
 | Chrome permission | Why |
 | --- | --- |
-| `tabs` | Read the title and address of open tabs. The address is cut down to its hostname inside the extension. |
+| `tabs` | Read the title and address of open tabs (the address is cut down to its hostname inside the extension), and close or mute the tab you choose. |
 | `favicon` | Take site icons from Chrome's own cache, so nothing is downloaded. |
 | `nativeMessaging` | Talk to the ADHTab program on this computer. |
 | `storage` | Remember the name, letter and colour you chose. |

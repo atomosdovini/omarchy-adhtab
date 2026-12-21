@@ -11,8 +11,16 @@ Item {
     property bool waiting: false
     signal hovered(var item, var mouse)
     signal chosen()
+    signal closeTab()
+    signal toggleMute()
 
     readonly property var tab: row ? row.tab : null
+    readonly property bool canClose: !!row && row.can.indexOf("close") !== -1
+    readonly property bool canMute: !!row && row.can.indexOf("mute") !== -1 && !!tab && (tab.audible || tab.muted)
+    readonly property var player: Bridge.playerFor(tab)
+    readonly property bool hot: hover.hovered
+    // Buttons show on the row under the pointer or the selected one.
+    readonly property bool acting: (hot || selected) && (canClose || canMute || !!player)
     readonly property real edge: inset - Commons.Style.space(6)
 
     Accessible.role: Accessible.ListItem
@@ -76,8 +84,10 @@ Item {
         x: title.x + title.width + Commons.Style.space(8)
         anchors.verticalCenter: parent.verticalCenter
         spacing: Commons.Style.space(5)
-        visible: !!root.tab && (root.tab.pinned || root.tab.audible || root.tab.muted)
-        Label { visible: root.tab && (root.tab.audible || root.tab.muted); text: root.tab && root.tab.muted ? Look.glyph.muted : Look.glyph.sound; color: Look.soft; font.pixelSize: Commons.Style.space(14); elide: Text.ElideNone }
+        // The sound mark steps aside when the mute button stands in for it.
+        readonly property bool sound: !!root.tab && (root.tab.audible || root.tab.muted) && !(root.acting && root.canMute)
+        visible: !!root.tab && (root.tab.pinned || sound)
+        Label { visible: badges.sound; text: root.tab && root.tab.muted ? Look.glyph.muted : Look.glyph.sound; color: Look.soft; font.pixelSize: Commons.Style.space(14); elide: Text.ElideNone }
         Label { visible: root.tab && root.tab.pinned; text: Look.glyph.pin; color: Look.faint; font.pixelSize: Commons.Style.space(13); elide: Text.ElideNone }
     }
     Matched {
@@ -87,7 +97,7 @@ Item {
         readonly property real most: root.width * 0.38
         visible: Bridge.showDomains || (!!root.tab && words.some(function (w) { return root.tab.foldedHost.indexOf(w) !== -1 }))
         width: visible ? Math.min(naturalWidth, most) : 0
-        x: badge.x - Commons.Style.space(13) - width
+        x: (root.acting ? actions.x : badge.x) - Commons.Style.space(root.acting ? 8 : 13) - width
         height: parent.height
         anchors.verticalCenter: parent.verticalCenter
         text: root.tab ? root.tab.host : ""
@@ -103,7 +113,8 @@ Item {
         readonly property string space: root.tab ? root.tab.ws : ""
         anchors.verticalCenter: parent.verticalCenter
         x: root.width - root.inset - width - Commons.Style.space(1)
-        width: Commons.Style.space(22)
+        visible: Bridge.showSpaces && !root.acting
+        width: Bridge.showSpaces ? Commons.Style.space(22) : 0
         height: Commons.Style.space(17)
         radius: Look.radius(4)
         color: "transparent"
@@ -113,11 +124,44 @@ Item {
         Label { anchors.centerIn: parent; text: badge.space; color: root.selected ? Look.text : Look.soft; font.pixelSize: Commons.Style.font.bodySmall; elide: Text.ElideNone }
     }
 
+    HoverHandler { id: hover }
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPositionChanged: function (mouse) { root.hovered(root, mouse) }
         onClicked: root.chosen()
+    }
+    Row {
+        id: actions
+        z: 2
+        visible: root.acting
+        x: root.width - root.inset - width + Commons.Style.space(3)
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Commons.Style.space(1)
+        IconPress {
+            visible: !!root.player
+            name: root.player && root.player.isPlaying ? "Pause" : "Play"
+            glyph: root.player && root.player.isPlaying ? Look.glyph.pause : Look.glyph.play
+            implicitWidth: Commons.Style.space(24); implicitHeight: Commons.Style.space(22); glyphSize: Commons.Style.space(15)
+            activeFocusOnTab: false
+            onPressed: if (root.player) root.player.togglePlaying()
+        }
+        IconPress {
+            visible: root.canMute
+            name: root.tab && root.tab.muted ? "Unmute" : "Mute"
+            glyph: root.tab && root.tab.muted ? Look.glyph.muted : Look.glyph.sound
+            implicitWidth: Commons.Style.space(24); implicitHeight: Commons.Style.space(22); glyphSize: Commons.Style.space(15)
+            activeFocusOnTab: false
+            onPressed: root.toggleMute()
+        }
+        IconPress {
+            visible: root.canClose
+            name: "Close tab"
+            glyph: Look.glyph.shut
+            implicitWidth: Commons.Style.space(24); implicitHeight: Commons.Style.space(22); glyphSize: Commons.Style.space(15)
+            activeFocusOnTab: false
+            onPressed: root.closeTab()
+        }
     }
 }

@@ -76,6 +76,7 @@ globalThis.chrome = {
   tabs: { ...events("onCreated", "onRemoved", "onMoved", "onAttached", "onDetached", "onReplaced", "onActivated", "onUpdated"),
     get: async (id) => allTabs().find((t) => t.id === id) ?? Promise.reject(new Error("No tab")),
     update: async (id, v) => (calls.push(["tab", id, v]), allTabs().find((t) => t.id === id)),
+    remove: async (id) => void calls.push(["remove", id]),
     create: () => assert.fail("must never open a tab"), reload: () => assert.fail("must never reload") },
   windows: { ...events("onCreated", "onRemoved", "onFocusChanged"), WINDOW_ID_NONE: -1,
     getAll: async () => [...windows.values()],
@@ -128,6 +129,25 @@ test("service worker", async (t) => {
   await t.test("refuses closed, incognito and other-run tabs without touching anything", async () => {
     for (const [tab, instance] of [[99], [30], [10, "f".repeat(32)]]) {
       assert.deepEqual([(await ask(tab, instance)).code, calls.length], ["gone", 0]);
+    }
+  });
+  await t.test("says it can close and mute", () => {
+    assert.deepEqual(hello.can, ["close", "mute"]);
+  });
+  await t.test("closes and mutes only the tab named", async () => {
+    const order = async (message) => {
+      calls.length = 0;
+      port.onMessage.fire({ req: "q", instance: hello.instance, ...message });
+      await wait(20);
+      return out.filter((m) => m.t === "result").at(-1);
+    };
+    assert.equal((await order({ t: "close", tab: 10 })).ok, true);
+    assert.deepEqual(calls, [["remove", 10]]);
+    assert.equal((await order({ t: "mute", tab: 20, muted: true })).ok, true);
+    assert.deepEqual(calls, [["tab", 20, { muted: true }]]);
+    assert.equal((await order({ t: "mute", tab: 20, muted: "yes" })).code, "error");
+    for (const [tab, instance] of [[99], [30], [10, "f".repeat(32)]]) {
+      assert.deepEqual([(await order({ t: "close", tab, ...(instance ? { instance } : {}) })).code, calls.length], ["gone", 0]);
     }
   });
   await t.test("a burst of events sends one small change", async () => {

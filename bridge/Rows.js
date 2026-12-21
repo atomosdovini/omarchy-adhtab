@@ -89,7 +89,7 @@ function build(sessions, query, filter, collapsed, folded) {
     if (closed) continue
     for (var j = 0; j < shown.length; j++) {
       rows.push({ kind: "tab", key: "t:" + session.id + ":" + shown[j].id, session: session.id,
-                  group: session.key, tab: shown[j], last: j === shown.length - 1 })
+                  group: session.key, tab: shown[j], can: session.can || [], last: j === shown.length - 1 })
     }
   }
   return { rows: rows, count: count, words: words }
