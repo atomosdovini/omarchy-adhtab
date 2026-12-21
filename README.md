@@ -7,7 +7,7 @@ Because closing tabs is not an option.</p>
 
 <p align="center"><a href="https://atomosdovini.github.io/omarchy-adhtab/">Website</a> · <a href="#get-started">Get started</a> · <a href="https://atomosdovini.github.io/omarchy-adhtab/privacy.html">Privacy</a></p>
 
-![ADHTab showing twelve tabs in three Chrome profiles, and a search for github](preview.png?v=2)
+![ADHTab showing twelve tabs in three Chrome profiles, and a search for github](preview.png?v=3)
 
 ADHTab is two pieces: an **Omarchy plugin** (the bar button and panel) and a small **Chrome
 extension** in each profile. It lists every open Google Chrome tab from all your profiles in one Omarchy panel. Type a few
@@ -58,6 +58,13 @@ o.bind("SUPER + B", "ADHTab", "omarchy-shell shell toggle io.github.atomosdovini
 
 ## Use it
 
+1. **Open it:** click ADHTab on the bar, or press your shortcut (see [Pick a shortcut](#pick-a-shortcut)).
+2. **Find the tab:** type part of a title, a website or a profile name.
+3. **Go there, or act on it:** `Enter` takes you to the tab. Point at a tab, or select it, and its
+   buttons appear: pause or play, mute, close.
+
+![A YouTube tab selected, with pause, mute and close buttons](docs/media/actions.png?v=3)
+
 | Key | |
 | --- | --- |
 | Type | Search titles, websites and profile names together: `work github` |
@@ -78,7 +85,7 @@ o.bind("SUPER + B", "ADHTab", "omarchy-shell shell toggle io.github.atomosdovini
   **Show workspaces** adds each window's Hyprland workspace, once ADHTab knows it for certain.
 - Closing and muting need version 1.1 of the extension; with an older one the panel says so.
 
-![A light theme](docs/media/light.png?v=2)
+![A light theme](docs/media/light.png?v=3)
 
 ## Privacy
 

@@ -7,8 +7,8 @@
 <meta name="description" content="An Omarchy plugin and Chrome extension that lists every open tab from every Chrome profile, and switches to the one you pick.">
 <meta property="og:title" content="ADHTab: too many tabs, one shortcut">
 <meta property="og:description" content="Every open Chrome tab, from every profile, in one Omarchy panel.">
-<meta property="og:image" content="https://atomosdovini.github.io/omarchy-adhtab/media/cover.png?v=2">
-<link rel="icon" href="media/mark.svg?v=2">
+<meta property="og:image" content="https://atomosdovini.github.io/omarchy-adhtab/media/cover.png?v=3">
+<link rel="icon" href="media/mark.svg?v=3">
 <style>
   :root { --bg: #10121f; --card: #181a2b; --line: #2a2e48; --text: #e6e9f8; --soft: #aeb6d8; --faint: #8189ad; --accent: #8fb2ff; }
   * { box-sizing: border-box; }
@@ -34,7 +34,8 @@
   h2 { font-size: 34px; letter-spacing: -0.015em; margin: 0 0 12px; }
   h3 { margin: 0 0 6px; font-size: 19px; }
   .sub { color: var(--soft); margin: 0 0 36px; max-width: 680px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  table.keys { margin-top: 22px; } table.keys th { white-space: nowrap; width: 1%; padding-right: 22px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
   .card p { color: var(--soft); margin: 0; font-size: 16px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
@@ -46,20 +47,21 @@
   th { color: var(--soft); font-weight: 600; }
   code { font: 14px ui-monospace, "JetBrains Mono", monospace; color: #d7dcf3; }
   footer { padding: 40px 0 60px; color: var(--faint); font-size: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 820px) { .hero, .two, .grid { grid-template-columns: 1fr; } nav { margin-bottom: 36px; } }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <nav><a class="logo" href="./"><img src="media/mark.svg?v=2" alt="">ADHTab</a><a class="gh" href="https://github.com/atomosdovini/omarchy-adhtab">GitHub →</a></nav>
+    <nav><a class="logo" href="./"><img src="media/mark.svg?v=3" alt="">ADHTab</a><a class="gh" href="https://github.com/atomosdovini/omarchy-adhtab">GitHub →</a></nav>
     <div class="hero">
       <div>
         <h1>Too many tabs.<br><em>One shortcut.</em></h1>
-        <p class="lead">Every open Chrome tab, from every profile, in one Omarchy panel. Type a few letters, press Enter, and you are in that tab: in its own window, on its own workspace. Because closing tabs is not an option.</p>
-        <div class="buttons"><a class="btn primary" href="#install">Install</a><a class="btn ghost" href="#how">How it works</a></div>
+        <p class="lead">Every open Chrome tab, from every profile, in one Omarchy panel. Open it, type a few letters, press Enter, and you are in that tab: in its own window, on its own workspace. Pause the video, mute the noise or close the tab without going there. Because closing tabs is not an option.</p>
+        <div class="buttons"><a class="btn primary" href="#install">Install</a><a class="btn ghost" href="#use">How to use it</a></div>
       </div>
-      <img class="shot" src="media/overview.png?v=2" alt="The ADHTab panel listing twelve tabs in three Chrome profiles">
+      <img class="shot" src="media/overview.png?v=3" alt="The ADHTab panel listing twelve tabs in three Chrome profiles">
     </div>
   </div>
 </header>
@@ -70,7 +72,30 @@
       <div class="card"><h3>All profiles, one list</h3><p>Work, personal, clients: each Chrome profile is a group with its own letter and colour.</p></div>
       <div class="card"><h3>Search everything at once</h3><p>Titles, websites and profile names together. <code>work github</code> finds exactly what you mean.</p></div>
       <div class="card"><h3>The exact tab</h3><p>No duplicates, no reloads. ADHTab switches to the tab you picked, or tells you why it could not.</p></div>
+      <div class="card"><h3>Act from the list</h3><p>Pause or play a video, mute a tab, or close it, right from the panel. No need to find it first.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="use">
+  <div class="wrap two">
+    <div>
+      <h2>How to use it</h2>
+      <ol>
+        <li><b>Open it.</b> Click ADHTab on the bar, or press your shortcut (<kbd>Super</kbd>+<kbd>B</kbd> if you add it, see Install).</li>
+        <li><b>Find the tab.</b> Just type: a title, a website or a profile name. <code>work github</code> narrows to GitHub tabs in your work profile. The chips at the top show one profile.</li>
+        <li><b>Go there, or act on it.</b> <kbd>Enter</kbd> takes you to the tab. Point at a tab, or select it with the arrows, and its buttons appear: pause or play, mute, close.</li>
+      </ol>
+      <table class="keys">
+        <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>Choose a tab</td></tr>
+        <tr><th><kbd>Enter</kbd></th><td>Go to it</td></tr>
+        <tr><th><kbd>Ctrl</kbd>+<kbd>Space</kbd></th><td>Pause or play its video or music</td></tr>
+        <tr><th><kbd>Ctrl</kbd>+<kbd>M</kbd></th><td>Mute or unmute it</td></tr>
+        <tr><th><kbd>Ctrl</kbd>+<kbd>W</kbd></th><td>Close it</td></tr>
+        <tr><th><kbd>Esc</kbd></th><td>Clear the search, then close the panel</td></tr>
+      </table>
+    </div>
+    <img class="shot" src="media/actions.png?v=3" alt="A YouTube tab selected, with pause, mute and close buttons">
   </div>
 </section>
 
@@ -85,7 +110,7 @@
         <li>When you press Enter, the plugin asks the extension to select the tab, then makes sure Hyprland really brought its window to the front.</li>
       </ol>
     </div>
-    <img class="shot" src="media/search.png?v=2" alt="Searching for github shows one matching tab in each profile">
+    <img class="shot" src="media/search.png?v=3" alt="Searching for github shows one matching tab in each profile">
   </div>
 </section>
 
@@ -101,17 +126,11 @@
         <li>In Chrome, open <code>chrome://extensions</code>, turn on <b>Developer mode</b>, choose <b>Load unpacked</b> and pick the folder that ADHTab's <b>Copy folder</b> button gives you.</li>
         <li>Name the profile. Repeat steps 3 and 4 in every profile you want to see.</li>
       </ol>
-      <p class="sub">Optional shortcut, free in a stock Omarchy. Add to <code>~/.config/hypr/bindings.lua</code>:</p>
+      <h3>Give it a key</h3>
+      <p class="sub">Omarchy shortcuts live in <code>~/.config/hypr/bindings.lua</code>. <kbd>Super</kbd>+<kbd>B</kbd> is free in a stock Omarchy; add this line and it works at once:</p>
       <pre>o.bind("SUPER + B", "ADHTab", "omarchy-shell shell toggle io.github.atomosdovini.adhtab")</pre>
     </div>
-    <img class="shot" src="media/settings.png?v=2" alt="ADHTab settings with connected profiles and setup steps">
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Keys</h2>
-    <p class="sub">Typing always searches. <kbd>↑</kbd> <kbd>↓</kbd> choose, <kbd>Enter</kbd> switches, <kbd>Ctrl</kbd>+<kbd>W</kbd> closes the tab, <kbd>Ctrl</kbd>+<kbd>M</kbd> mutes it, <kbd>Ctrl</kbd>+<kbd>Space</kbd> pauses or plays its video, <kbd>Tab</kbd> reaches the filters and buttons, <kbd>Esc</kbd> clears the search and then closes.</p>
+    <img class="shot" src="media/settings.png?v=3" alt="ADHTab settings with connected profiles and setup steps">
   </div>
 </section>
 
@@ -126,7 +145,7 @@
       </table>
       <p><a href="privacy.html">Full privacy policy</a></p>
     </div>
-    <img class="shot" src="media/light.png?v=2" alt="ADHTab in a light Omarchy theme">
+    <img class="shot" src="media/light.png?v=3" alt="ADHTab in a light Omarchy theme">
   </div>
 </section>
 
