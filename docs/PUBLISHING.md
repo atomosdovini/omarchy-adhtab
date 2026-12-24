@@ -5,7 +5,7 @@ Nothing here has been done yet.
 ## The extension ID
 
 Chrome lets only the listed extension IDs start the ADHTab host. Loaded unpacked, the ID comes from
-`key` in `browser/extension/manifest.json`: `hkomoddnldnnhpnedeeahklolipoedbh`, the same on every computer.
+`key` in `browser/extension/manifest.json`: `hkomoddnldnnhpnedeeahklolipoedbh` (unpacked; the Chrome Web Store build is `dppbenddlmmfdmgbpmommhmmpihfccpi`), the same on every computer.
 The matching private key was discarded; it is not needed to load the extension.
 
 The Chrome Web Store assigns its own ID on the first upload:

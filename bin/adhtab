@@ -31,7 +31,7 @@ import adhtab_common as common  # noqa: E402
 
 # Pinned by "key" in browser/extension/manifest.json, so it is the same in every
 # profile. A Chrome Web Store release adds its ID to this list.
-EXTENSION_IDS = ["hkomoddnldnnhpnedeeahklolipoedbh"]
+EXTENSION_IDS = ["hkomoddnldnnhpnedeeahklolipoedbh", "dppbenddlmmfdmgbpmommhmmpihfccpi"]
 HOST = os.path.join(ROOT, "host", "adhtab_host.py")
 EXTENSION = os.path.join(ROOT, "browser", "extension")
 
@@ -106,6 +106,8 @@ def install(args):
         os.replace(temporary, path)
         print("Wrote " + path)
     print("\nNow, in each Chrome profile you want to see:\n"
+          "  Install the extension from the Chrome Web Store:\n     https://chromewebstore.google.com/detail/adhtab/dppbenddlmmfdmgbpmommhmmpihfccpi\n"
+          "  Or load it unpacked:\n"
           "  1. Open chrome://extensions and turn on Developer mode\n"
           "  2. Choose Load unpacked, press Ctrl+L and paste:\n     " + EXTENSION)
 

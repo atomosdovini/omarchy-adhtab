@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- The extension is on the Chrome Web Store; the plugin now accepts it as well as the unpacked copy
+- README, site and `adhtab install` point to the store
+
 ## 1.1.0
 
 - Close a tab from the panel (`Ctrl+W` or the `×` button), mute or unmute it (`Ctrl+M`), and pause or play its video or music (`Ctrl+Space`)

@@ -53,7 +53,7 @@ class Install(unittest.TestCase):
         with open(self.manifest) as file:
             written = json.load(file)
         self.assertEqual(written["path"], os.path.join(os.path.realpath(self.root), "host/adhtab_host.py"))
-        self.assertEqual(len(written["allowed_origins"]), 1)
+        self.assertEqual(written["allowed_origins"], ["chrome-extension://hkomoddnldnnhpnedeeahklolipoedbh/", "chrome-extension://dppbenddlmmfdmgbpmommhmmpihfccpi/"])
         self.assertTrue(self.status()["registered"])
         self.assertEqual(self.run_("uninstall").returncode, 0)
         self.assertFalse(os.path.exists(self.manifest))

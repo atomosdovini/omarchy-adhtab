@@ -35,9 +35,10 @@ Or in a terminal:
 
 **3. Add the extension to a Chrome profile**
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Copy folder** in ADHTab's panel.
-3. In Chrome, choose **Load unpacked**, press `Ctrl+L`, paste, and confirm.
+Install it from the Chrome Web Store: [ADHTab on the Chrome Web Store](https://chromewebstore.google.com/detail/adhtab/dppbenddlmmfdmgbpmommhmmpihfccpi), then **Add to Chrome**.
+
+Or load the copy that comes with the plugin: open `chrome://extensions`, turn on **Developer mode**,
+click **Copy folder** in ADHTab's panel, choose **Load unpacked**, press `Ctrl+L`, paste, and confirm.
 
 **4. Name the profile.** A page opens by itself. Pick a name, a letter and a colour, and your tabs
 are on the bar.
